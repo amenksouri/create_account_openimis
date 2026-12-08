@@ -1,0 +1,8 @@
+# Les patches ne doivent jamais subir de conversion de fins de ligne :
+# un CRLF introduit dans un .patch le rend inapplicable.
+*.patch -text
+*.commit -text
+
+# Les scripts shell doivent rester en LF : un .sh en CRLF ne demarre pas sous
+# Linux ("bad interpreter: /usr/bin/env bash^M").
+*.sh text eol=lf

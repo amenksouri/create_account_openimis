@@ -1,0 +1,20 @@
+# Remplace les images publiees par celles construites par docker/build.sh.
+#
+# A deposer dans /opt/openimis/ sous le nom docker-compose.override.yml :
+# Docker Compose le charge automatiquement par-dessus docker-compose.yml, sans
+# qu'il soit necessaire de modifier le fichier officiel — une montee de version
+# du stack ne l'ecrasera donc pas.
+#
+# Les quatre services backend partagent la meme image : si l'un seulement etait
+# change, les migrations tourneraient sans le module et la table
+# ajoutih_AccountRequest ne serait jamais creee.
+
+services:
+  migrations:
+    image: openimis-be:wevioo-26.10
+  backend:
+    image: openimis-be:wevioo-26.10
+  worker:
+    image: openimis-be:wevioo-26.10
+  frontend:
+    image: openimis-fe:wevioo-26.10
