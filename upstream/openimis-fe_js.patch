@@ -1,0 +1,307 @@
+diff --git a/openimis.json b/openimis.json
+index ade21d6..807614f 100644
+--- a/openimis.json
++++ b/openimis.json
+@@ -141,6 +141,14 @@
+     {
+       "name": "NoticeModule",
+       "npm": "@openimis/fe-notice@~1.0.1"
++    },
++    {
++      "name": "AjoutihModule",
++      "npm": "@openimis/fe-ajoutih@file:../openimis-fe-ajoutih_js"
++    },
++    {
++      "name": "SignupModule",
++      "npm": "@openimis/fe-signup@file:../openimis-fe-signup_js"
+     }
+   ]
+ }
+diff --git a/package.json b/package.json
+index eba67ce..759e3c4 100644
+--- a/package.json
++++ b/package.json
+@@ -58,7 +58,38 @@
+     "redux": "^5.0.1",
+     "@reduxjs/toolkit": "^2.6.1",
+     "redux-api-middleware": "^3.2.1",
+-    "zxcvbn": "^4.4.2"
++    "zxcvbn": "^4.4.2",
++    "@openimis/fe-core": "~1.12.1",
++    "@openimis/fe-individual": "~1.4.0",
++    "@openimis/fe-social_protection": "~1.6.0",
++    "@openimis/fe-opensearch_reports": "~1.6.0",
++    "@openimis/fe-home": "~1.8.0",
++    "@openimis/fe-location": "~1.9.0",
++    "@openimis/fe-insuree": "~1.12.1",
++    "@openimis/fe-medical": "~1.10.0",
++    "@openimis/fe-medical_pricelist": "~1.9.0",
++    "@openimis/fe-product": "~1.11.1",
++    "@openimis/fe-policy": "~1.11.0",
++    "@openimis/fe-payer": "~1.8.0",
++    "@openimis/fe-contribution": "~1.10.0",
++    "@openimis/fe-payment": "~1.8.0",
++    "@openimis/fe-claim": "~1.11.1",
++    "@openimis/fe-claim_batch": "~1.8.0",
++    "@openimis/fe-tools": "~1.10.0",
++    "@openimis/fe-profile": "~1.9.0",
++    "@openimis/fe-calculation": "~1.9.0",
++    "@openimis/fe-policyholder": "~1.11.1",
++    "@openimis/fe-contribution_plan": "~1.12.1",
++    "@openimis/fe-payment_cycle": "~1.5.0",
++    "@openimis/fe-contract": "~1.9.1",
++    "@openimis/fe-tasks_management": "~1.6.0",
++    "@openimis/fe-invoice": "~1.11.0",
++    "@openimis/fe-grievance_social_protection": "~1.3.0",
++    "@openimis/fe-language_fr": "~1.10.0",
++    "@openimis/fe-claim_sampling": "~1.4.0",
++    "@openimis/fe-deduplication": "~1.1.0",
++    "@openimis/fe-payroll": "~1.6.1",
++    "@openimis/fe-notice": "~1.0.1"
+   },
+   "scripts": {
+     "start": "vite",
+@@ -108,4 +139,4 @@
+   "overrides": {
+     "esbuild": "0.23.0"
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/src/modules.jsx b/src/modules.jsx
+index 84e3a19..85dd381 100644
+--- a/src/modules.jsx
++++ b/src/modules.jsx
+@@ -33,7 +33,10 @@ export const packages = [
+   "@openimis/fe-language_fr",
+   "@openimis/fe-claim_sampling",
+   "@openimis/fe-deduplication",
+-  "@openimis/fe-payroll"
++  "@openimis/fe-payroll",
++  "@openimis/fe-notice",
++  "@openimis/fe-ajoutih",
++  "@openimis/fe-signup"
+ ];
+ 
+ export async function loadModules(cfg = {}) {
+@@ -49,6 +52,39 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "CoreModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing IndividualModule
++  try {
++    const module = await import("@openimis/fe-individual");
++    loadedModules.push(
++      module.IndividualModule(cfg["fe-individual"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "IndividualModule". Error: ${error}`);
++    alert(`Failed to load module "IndividualModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing SocialProtectionModule
++  try {
++    const module = await import("@openimis/fe-social_protection");
++    loadedModules.push(
++      module.SocialProtectionModule(cfg["fe-social_protection"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "SocialProtectionModule". Error: ${error}`);
++    alert(`Failed to load module "SocialProtectionModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing OpenSearchReportsModule
++  try {
++    const module = await import("@openimis/fe-opensearch_reports");
++    loadedModules.push(
++      module.OpenSearchReportsModule(cfg["fe-opensearch_reports"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "OpenSearchReportsModule". Error: ${error}`);
++    alert(`Failed to load module "OpenSearchReportsModule". See console for details.`);
++  }
++
+   // 🔄 Dynamically importing HomeModule
+   try {
+     const module = await import("@openimis/fe-home");
+@@ -170,6 +206,17 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "ClaimModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing ClaimBatchModule
++  try {
++    const module = await import("@openimis/fe-claim_batch");
++    loadedModules.push(
++      module.ClaimBatchModule(cfg["fe-claim_batch"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "ClaimBatchModule". Error: ${error}`);
++    alert(`Failed to load module "ClaimBatchModule". See console for details.`);
++  }
++
+   // 🔄 Dynamically importing ToolsModule
+   try {
+     const module = await import("@openimis/fe-tools");
+@@ -181,6 +228,17 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "ToolsModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing ProfileModule
++  try {
++    const module = await import("@openimis/fe-profile");
++    loadedModules.push(
++      module.ProfileModule(cfg["fe-profile"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "ProfileModule". Error: ${error}`);
++    alert(`Failed to load module "ProfileModule". See console for details.`);
++  }
++
+   // 🔄 Dynamically importing CalculationModule
+   try {
+     const module = await import("@openimis/fe-calculation");
+@@ -214,6 +272,39 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "ContributionPlanModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing PaymentCycleModule
++  try {
++    const module = await import("@openimis/fe-payment_cycle");
++    loadedModules.push(
++      module.PaymentCycleModule(cfg["fe-payment_cycle"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "PaymentCycleModule". Error: ${error}`);
++    alert(`Failed to load module "PaymentCycleModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing ContractModule
++  try {
++    const module = await import("@openimis/fe-contract");
++    loadedModules.push(
++      module.ContractModule(cfg["fe-contract"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "ContractModule". Error: ${error}`);
++    alert(`Failed to load module "ContractModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing TasksManagementModule
++  try {
++    const module = await import("@openimis/fe-tasks_management");
++    loadedModules.push(
++      module.TasksManagementModule(cfg["fe-tasks_management"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "TasksManagementModule". Error: ${error}`);
++    alert(`Failed to load module "TasksManagementModule". See console for details.`);
++  }
++
+   // 🔄 Dynamically importing InvoiceModule
+   try {
+     const module = await import("@openimis/fe-invoice");
+@@ -225,6 +316,17 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "InvoiceModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing GrievanceSocialProtectionModule
++  try {
++    const module = await import("@openimis/fe-grievance_social_protection");
++    loadedModules.push(
++      module.GrievanceSocialProtectionModule(cfg["fe-grievance_social_protection"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "GrievanceSocialProtectionModule". Error: ${error}`);
++    alert(`Failed to load module "GrievanceSocialProtectionModule". See console for details.`);
++  }
++
+   // 🔄 Dynamically importing LanguageFrModule
+   try {
+     const module = await import("@openimis/fe-language_fr");
+@@ -236,5 +338,71 @@ export async function loadModules(cfg = {}) {
+     alert(`Failed to load module "LanguageFrModule". See console for details.`);
+   }
+ 
++  // 🔄 Dynamically importing ClaimSamplingModule
++  try {
++    const module = await import("@openimis/fe-claim_sampling");
++    loadedModules.push(
++      module.ClaimSamplingModule(cfg["fe-claim_sampling"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "ClaimSamplingModule". Error: ${error}`);
++    alert(`Failed to load module "ClaimSamplingModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing DeduplicationModule
++  try {
++    const module = await import("@openimis/fe-deduplication");
++    loadedModules.push(
++      module.DeduplicationModule(cfg["fe-deduplication"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "DeduplicationModule". Error: ${error}`);
++    alert(`Failed to load module "DeduplicationModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing PayrollModule
++  try {
++    const module = await import("@openimis/fe-payroll");
++    loadedModules.push(
++      module.PayrollModule(cfg["fe-payroll"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "PayrollModule". Error: ${error}`);
++    alert(`Failed to load module "PayrollModule". See console for details.`);
++  }
++
++  // 🔄 Dynamically importing NoticeModule
++  try {
++    const module = await import("@openimis/fe-notice");
++    loadedModules.push(
++      module.NoticeModule(cfg["fe-notice"] || {})
++    );
++  } catch (error) {
++    console.error(`❌ Failed to import module "NoticeModule". Error: ${error}`);
++    alert(`Failed to load module "NoticeModule". See console for details.`);
++  }
++
++  // Dynamically importing AjoutihModule
++  try {
++    const module = await import("@openimis/fe-ajoutih");
++    loadedModules.push(
++      module.AjoutihModule(cfg["fe-ajoutih"] || {})
++    );
++  } catch (error) {
++    console.error(`Failed to import module "AjoutihModule". Error: ${error}`);
++    alert(`Failed to load module "AjoutihModule". See console for details.`);
++  }
++
++  // Dynamically importing SignupModule
++  try {
++    const module = await import("@openimis/fe-signup");
++    loadedModules.push(
++      module.SignupModule(cfg["fe-signup"] || {})
++    );
++  } catch (error) {
++    console.error(`Failed to import module "SignupModule". Error: ${error}`);
++    alert(`Failed to load module "SignupModule". See console for details.`);
++  }
++
+   return loadedModules;
+ }
+diff --git a/vite.config.js b/vite.config.js
+index 38d39b3..7a5091e 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -69,7 +69,9 @@ export default defineConfig(({ mode }) => ({
+     ],
+     alias: {
+       //<<DYNAMIC_ALIAS_PLACEHOLDER>>
+-      
++      "@openimis/fe-ajoutih": path.resolve("E:\\openimis\\openimis-fe-ajoutih_js", "src"), //DYNAMIC_ALIAS,
++      "@openimis/fe-signup": path.resolve("E:\\openimis\\openimis-fe-signup_js", "src"), //DYNAMIC_ALIAS,
++
+       "react-dom": path.resolve(__dirname, "./node_modules/react-dom"),
+             "react/jsx-runtime": path.resolve(__dirname, "./node_modules/react/jsx-runtime"),
+             "react/jsx-dev-runtime": path.resolve(__dirname, "./node_modules/react/jsx-dev-runtime"),

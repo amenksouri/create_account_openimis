@@ -1,0 +1,19 @@
+{
+  "ajoutih.mainMenu": "Ajoutih",
+  "ajoutih.menu.addUser": "Ajouter un utilisateur",
+  "ajoutih.page.title": "Ajoutih - ajouter un utilisateur",
+  "ajoutih.page.success": "Utilisateur cree.",
+  "ajoutih.page.error": "L'utilisateur n'a pas pu etre cree. Voir le journal des mutations.",
+  "ajoutih.mutation.createUserLabel": "Creation d'un utilisateur (Ajoutih)",
+  "ajoutih.form.title": "Nouvel utilisateur",
+  "ajoutih.form.subtitle": "Cree un utilisateur interactif, c'est-a-dire un compte capable de se connecter a openIMIS.",
+  "ajoutih.form.username": "Nom d'utilisateur",
+  "ajoutih.form.lastName": "Nom",
+  "ajoutih.form.otherNames": "Prenom(s)",
+  "ajoutih.form.email": "Courriel",
+  "ajoutih.form.phone": "Telephone",
+  "ajoutih.form.password": "Mot de passe",
+  "ajoutih.form.submit": "Creer",
+  "ajoutih.form.reset": "Vider",
+  "ajoutih.form.incomplete": "Nom d'utilisateur, noms, langue et au moins un role sont obligatoires."
+}

@@ -1,0 +1,19 @@
+{
+  "ajoutih.mainMenu": "Ajoutih",
+  "ajoutih.menu.addUser": "Add a user",
+  "ajoutih.page.title": "Ajoutih - add a user",
+  "ajoutih.page.success": "User created.",
+  "ajoutih.page.error": "The user could not be created. See the mutation journal for details.",
+  "ajoutih.mutation.createUserLabel": "Create a user (Ajoutih)",
+  "ajoutih.form.title": "New user",
+  "ajoutih.form.subtitle": "Creates an interactive user, i.e. an account that can log in to openIMIS.",
+  "ajoutih.form.username": "Username",
+  "ajoutih.form.lastName": "Last name",
+  "ajoutih.form.otherNames": "Other names",
+  "ajoutih.form.email": "Email",
+  "ajoutih.form.phone": "Phone",
+  "ajoutih.form.password": "Password",
+  "ajoutih.form.submit": "Create",
+  "ajoutih.form.reset": "Clear",
+  "ajoutih.form.incomplete": "Username, names, language and at least one role are required."
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@openimis/fe-ajoutih",
+  "version": "1.0.0",
+  "license": "AGPL-3.0-only",
+  "description": "Module openIMIS Ajoutih : creation simplifiee d'utilisateurs",
+  "main": "src/index.js",
+  "module": "src/index.js",
+  "files": [
+    "src"
+  ],
+  "peerDependencies": {
+    "@openimis/fe-core": "~1.12.1",
+    "@mui/material": "^7.2.0",
+    "react": "^18.2.0",
+    "react-redux": "^9.0.0",
+    "react-router-dom": "^5.2.0"
+  }
+}

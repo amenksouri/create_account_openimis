@@ -1,0 +1,20 @@
+// to start the service :
+
+#>  Start-Service openIMIS-Backend, openIMIS-Gateway
+
+//--------------------
+L'ordre compte : la passerelle d'abord, le backend ensuite. Comme la passerelle dépend du backend, arrêter le backend seul entraînerait l'arrêt de la passerelle, mais Windows vous demanderait confirmation — autant les nommer tous les deux.
+//--------------------
+
+
+
+
+//***********************************
+// to stop the service :
+
+#>  Stop-Service openIMIS-Gateway, openIMIS-Backend
+//------------------
+Là c'est l'ordre inverse, le backend avant la passerelle.
+//------------------
+
+

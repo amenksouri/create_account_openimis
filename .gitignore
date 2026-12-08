@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# Depot openimis-custom : seuls le code maison et la configuration de
+# deploiement sont versionnes. Les depots openIMIS amont sont clones a part
+# (voir deploy/bootstrap.sh) et leurs modifications locales vivent dans
+# upstream/*.patch.
+# ---------------------------------------------------------------------------
+
+# Depots amont openIMIS : clones, jamais versionnes ici.
+openimis-be_py/
+openimis-fe_js/
+openimis-db_dkr/
+openimis-dist_dkr/
+database_postgresql/
+
+# Dependances et artefacts de build.
+node_modules/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+
+# Secrets et donnees locales.
+.env
+*.env
+!*.env.example
+ubuntu/myseckey.txt
+ubuntu/bash generate sec key.txt
+*.dump
+*.sql.gz
+logs/
+
+# Divers OS / editeurs.
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

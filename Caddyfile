@@ -1,0 +1,31 @@
+# Passerelle openIMIS : sert le frontend sous /front/ et relaie /api vers le backend Django.
+:80 {
+	encode gzip
+
+	# API Django (GraphQL, REST, FHIR)
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Fichiers statiques collectes par Django (admin, DRF, GraphiQL)
+	handle /static/* {
+		root * E:/openimis/openimis-be_py/openIMIS/staticfiles
+		uri strip_prefix /static
+		file_server
+	}
+
+	# Frontend React, construit avec base "/front/"
+	handle /front/* {
+		root * E:/openimis/openimis-fe_js/dist
+		uri strip_prefix /front
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Tout le reste (dont la racine) renvoie vers l'application.
+	# Le matcher "*" est obligatoire : sans lui, Caddy prendrait "/front/"
+	# pour un matcher de chemin et non pour la destination.
+	handle {
+		redir * /front/ permanent
+	}
+}
