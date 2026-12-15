@@ -59,3 +59,66 @@ python manage.py migrate ajoutih_registration
 
 puis ajouter `{"name": "ajoutih_registration", ...}` a `openimis-be_py/openimis.json`
 et redemarrer le service backend.
+
+## Courriel de validation
+
+A l'approbation d'une demande, le backend envoie au demandeur un message
+contenant son nom d'utilisateur et le mot de passe temporaire. L'envoi a lieu
+**apres** la creation du compte : s'il echoue, la validation reste acquise et le
+validateur voit le mot de passe a l'ecran, avec un avertissement lui indiquant
+de le transmettre lui-meme. La mutation `approveAccountRequest` retourne
+`emailSent` a cette fin.
+
+Le mot de passe n'apparait dans aucun journal.
+
+### Configuration
+
+Tout se regle dans `core_ModuleConfiguration`, module `ajoutih_registration`,
+sans toucher au code (valeurs par defaut dans `apps.py`) :
+
+| Cle | Defaut | Role |
+|---|---|---|
+| `send_approval_email` | `True` | Mettre `False` desactive l'envoi. |
+| `approval_email_from` | `None` | Expediteur ; sinon `DEFAULT_FROM_EMAIL`. |
+| `approval_email_login_url` | `None` | Lien de connexion ; sinon deduit de `FRONTEND_URL` puis `SITE_URL`. |
+| `approval_email_subject` | `{en, fr}` | Sujet par langue. |
+| `approval_email_body` | `{en, fr}` | Corps par langue. |
+
+La langue retenue est celle choisie par le demandeur dans le formulaire, avec
+repli sur l'anglais. Variables utilisables dans le sujet et le corps :
+`{username}`, `{password}`, `{other_names}`, `{last_name}`, `{login_url}`.
+Une variable inconnue est laissee telle quelle plutot que de faire echouer
+l'envoi.
+
+### Reglages SMTP
+
+Ils ne sont pas propres au module : ce sont ceux de Django.
+
+Sur l'installation locale, dans `openimis-be_py/.env` :
+
+    EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+    EMAIL_HOST=smtp.exemple.org
+    EMAIL_PORT=587
+    EMAIL_HOST_USER=...
+    EMAIL_HOST_PASSWORD=...
+    EMAIL_USE_TLS=True
+    DEFAULT_FROM_EMAIL=openimis@exemple.org
+
+Sur VM1 (stack dockerise), dans `/opt/openimis/.env`. Attention : le
+`compose.base.yml` officiel ne transmet au conteneur que `EMAIL_HOST`,
+`EMAIL_PORT` et `EMAIL_BACKEND`. Pour un serveur SMTP authentifie, il faut
+ajouter les autres variables au service, par exemple dans
+`docker-compose.override.yml` :
+
+    services:
+      backend:
+        environment:
+          - EMAIL_HOST_USER=${EMAIL_HOST_USER}
+          - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
+          - EMAIL_USE_TLS=${EMAIL_USE_TLS}
+          - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL}
+
+Pour verifier sans serveur SMTP, le backend console affiche les messages dans
+les journaux au lieu de les envoyer :
+
+    EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend

@@ -75,6 +75,7 @@ export async function approveAccountRequest(id, roles) {
         error
         username
         temporaryPassword
+        emailSent
       }
     }
   `,

@@ -112,14 +112,19 @@ class ApproveAccountRequestMutation(graphene.Mutation):
     error = graphene.String()
     username = graphene.String()
     temporary_password = graphene.String()
+    # Indique au validateur s'il doit transmettre le mot de passe lui-meme.
+    email_sent = graphene.Boolean()
 
     def mutate(self, info, id, roles):
         try:
-            account_request, password = approve_request(id, roles, info.context.user)
+            account_request, password, email_sent = approve_request(
+                id, roles, info.context.user
+            )
             return ApproveAccountRequestMutation(
                 success=True,
                 username=account_request.username,
                 temporary_password=password,
+                email_sent=email_sent,
             )
         except RegistrationError as exc:
             return ApproveAccountRequestMutation(success=False, error=str(exc))

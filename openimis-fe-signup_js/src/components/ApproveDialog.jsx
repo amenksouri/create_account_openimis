@@ -19,7 +19,9 @@ import { PublishedComponent, decodeId, useTranslations, useModulesManager } from
  * reclamer des droits d'administration.
  *
  * Le mot de passe temporaire n'est affiche qu'une fois, a la reponse du
- * backend, et n'est stocke nulle part.
+ * backend, et n'est stocke nulle part. Le backend l'envoie aussi par
+ * courriel au demandeur ; `emailSent` dit si cet envoi a abouti, pour que
+ * le validateur sache s'il doit le transmettre lui-meme.
  */
 const ApproveDialog = ({ request, onClose, onApprove }) => {
   const modulesManager = useModulesManager();
@@ -72,6 +74,11 @@ const ApproveDialog = ({ request, onClose, onApprove }) => {
                 <strong style={{ fontFamily: "monospace" }}>{result.temporaryPassword}</strong>
               </Typography>
             </Box>
+            <Alert severity={result.emailSent ? "info" : "warning"} sx={{ mt: 2 }}>
+              {result.emailSent
+                ? formatMessage("requests.approve.emailSent")
+                : formatMessage("requests.approve.emailNotSent")}
+            </Alert>
             <Alert severity="warning" sx={{ mt: 2 }}>
               {formatMessage("requests.approve.passwordWarning")}
             </Alert>

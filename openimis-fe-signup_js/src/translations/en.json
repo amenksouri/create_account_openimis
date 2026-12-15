@@ -42,6 +42,8 @@
   "requests.approve.credentials": "Pass these credentials on to the applicant:",
   "requests.approve.password": "Temporary password",
   "requests.approve.passwordWarning": "This password is shown only once and is stored nowhere. Copy it now; otherwise it has to be reset from Administration.",
+  "signup.requests.approve.emailSent": "The credentials have been emailed to the applicant.",
+  "signup.requests.approve.emailNotSent": "The email could not be sent. Pass the password on to the applicant yourself.",
   "requests.reject.action": "Reject",
   "requests.reject.title": "Reject the request",
   "requests.reject.intro": "You are about to reject the request from",

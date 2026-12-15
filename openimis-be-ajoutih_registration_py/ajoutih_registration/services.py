@@ -10,6 +10,8 @@ import secrets
 import string
 from datetime import datetime
 
+from django.conf import settings
+from django.core.mail import send_mail
 from django.utils import timezone
 
 from core.models import InteractiveUser, User
@@ -63,6 +65,94 @@ def generate_temporary_password(length=None):
     return "".join(chars)
 
 
+def _login_url():
+    """Adresse de l'ecran de connexion inseree dans le message.
+
+    Priorite a la configuration du module, puis a FRONTEND_URL, puis a
+    SITE_URL : sur une installation dockerisee seule la seconde est renseignee,
+    sur l'installation locale c'est l'inverse.
+    """
+    configured = AjoutihRegistrationConfig.approval_email_login_url
+    if configured:
+        return configured
+    base = getattr(settings, "FRONTEND_URL", None) or getattr(settings, "SITE_URL", "")
+    base = (base or "").rstrip("/")
+    return f"{base}/front/" if base else "l'adresse de votre instance openIMIS"
+
+
+def _pick(mapping, language):
+    """Texte dans la langue du demandeur, avec repli sur l'anglais."""
+    if not isinstance(mapping, dict):
+        return mapping or ""
+    return mapping.get(language) or mapping.get("en") or next(iter(mapping.values()), "")
+
+
+def send_approval_email(account_request, password):
+    """Transmet les identifiants au demandeur. Retourne True si l'envoi a eu lieu.
+
+    L'echec n'est jamais remonte comme une erreur : le compte est deja cree a ce
+    stade, et faire echouer la validation parce que le serveur SMTP est
+    injoignable laisserait une demande « en attente » alors que l'utilisateur
+    existe. Le validateur voit le mot de passe a l'ecran et peut le transmettre
+    autrement ; le resultat de l'envoi lui est indique.
+    """
+    if not AjoutihRegistrationConfig.send_approval_email:
+        return False
+    if not account_request.email:
+        logger.warning(
+            "Demande %s validee sans adresse de courriel : pas d'envoi.",
+            account_request.id,
+        )
+        return False
+
+    language = (account_request.language or "en").lower()[:2]
+    context = {
+        "username": account_request.username,
+        "password": password,
+        "other_names": account_request.other_names,
+        "last_name": account_request.last_name,
+        "login_url": _login_url(),
+    }
+
+    try:
+        subject = _pick(AjoutihRegistrationConfig.approval_email_subject, language)
+        body = _pick(AjoutihRegistrationConfig.approval_email_body, language)
+        # format_map plutot que format : une accolade laissee dans un modele
+        # surcharge en base ne doit pas faire echouer l'envoi avec une KeyError.
+        subject = subject.format_map(_Safe(context))
+        body = body.format_map(_Safe(context))
+
+        sent = send_mail(
+            subject=subject,
+            message=body,
+            from_email=AjoutihRegistrationConfig.approval_email_from
+            or getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            recipient_list=[account_request.email],
+            fail_silently=False,
+        )
+    except Exception:
+        # Le mot de passe ne doit apparaitre dans aucun journal : on ne trace
+        # que l'identifiant de la demande et la pile.
+        logger.exception(
+            "Echec de l'envoi du courriel de validation pour la demande %s.",
+            account_request.id,
+        )
+        return False
+
+    if not sent:
+        logger.warning(
+            "Courriel de validation non envoye pour la demande %s.", account_request.id
+        )
+    return bool(sent)
+
+
+class _Safe(dict):
+    """Laisse intacte une variable inconnue au lieu de lever KeyError."""
+
+    def __missing__(self, key):
+        return "{%s}" % key
+
+
 def submit_request(data):
     """Enregistre une demande deposee par un visiteur non connecte."""
     username = (data.get("username") or "").strip()
@@ -107,7 +197,7 @@ def submit_request(data):
 
 
 def approve_request(request_id, roles, validator):
-    """Cree le compte et retourne (demande, mot de passe temporaire)."""
+    """Cree le compte et retourne (demande, mot de passe, courriel envoye)."""
     if not is_validator(validator):
         raise RegistrationError("Vous n'etes pas autorise a valider une inscription.")
 
@@ -145,7 +235,11 @@ def approve_request(request_id, roles, validator):
     account_request.created_user = core_user
     account_request.save()
 
-    return account_request, password
+    # Apres le save : si l'envoi echoue, le compte et la demande restent
+    # dans un etat coherent.
+    email_sent = send_approval_email(account_request, password)
+
+    return account_request, password, email_sent
 
 
 def reject_request(request_id, reason, validator):

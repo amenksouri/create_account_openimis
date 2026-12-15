@@ -42,6 +42,8 @@
   "requests.approve.credentials": "Transmettez ces identifiants au demandeur :",
   "requests.approve.password": "Mot de passe temporaire",
   "requests.approve.passwordWarning": "Ce mot de passe n'est affiche qu'une fois et n'est stocke nulle part. Copiez-le maintenant, sinon il faudra le reinitialiser depuis l'Administration.",
+  "signup.requests.approve.emailSent": "Les identifiants ont ete envoyes par courriel au demandeur.",
+  "signup.requests.approve.emailNotSent": "Le courriel n'a pas pu etre envoye. Transmettez le mot de passe au demandeur vous-meme.",
   "requests.reject.action": "Refuser",
   "requests.reject.title": "Refuser la demande",
   "requests.reject.intro": "Vous allez refuser la demande de",
